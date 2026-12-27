@@ -25,7 +25,10 @@ To use, first create the file `~/.config/lampctl/config.json` pointing to your l
 }
 ```
 
-> If no `default-lamp` is set you can use the environment variable `DEFAULT_LAMP` or `-n` to select a lamp to control.
+To select several lamps by default, use an array such as `"default-lamp": ["Desk", "Bed"]`.
+Each name is selected once, even if it appears twice.
+Use `DEFAULT_LAMP` to override the configuration with a single name, or `-n` to override both.
+The `--all` flag always selects all lamps.
 
 Now you can use the CLI to control your lamps. For example:
 

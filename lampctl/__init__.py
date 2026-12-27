@@ -116,7 +116,7 @@ DEFAULT_CONFIG_PATH = pathlib.Path.home() / ".config" / "lampctl" / "config.json
 def main():
     parser = argparse.ArgumentParser(description="Lets you control your smart lamps at home.")
     parser.add_argument("--config", type=str, required=not DEFAULT_CONFIG_PATH.exists(), default=str(DEFAULT_CONFIG_PATH), help="Path to a config.json file that can be used to configure lamps.")
-    parser.add_argument("-n", "--name", type=str, help="A single, selected lamp's name. If a default lamp is set in the config file, this argument can be omitted.")
+    parser.add_argument("-n", "--name", type=str, help="A single, selected lamp's name. Overrides the default lamp or lamps in the config file.")
     parser.add_argument("-a", "--all", action="store_true", help="Selects all lamps.")
     parser.add_argument("-v", "--verbose", action="store_true", help="Logs more verbosely.")
     parser.add_argument("-t", "--transition-time", type=float, help="The transition time in seconds.")
@@ -132,7 +132,7 @@ def main():
         with open(config_path, "r") as f:
             config = json.loads(f.read())
 
-    name = args.name or os.environ.get("DEFAULT_LAMP") or config.get("default-lamp", None)
+    names = args.name or os.environ.get("DEFAULT_LAMP") or config.get("default-lamp")
     select_all = args.all
     verbose = args.verbose
     command_name = args.command
@@ -154,8 +154,12 @@ def main():
     selected = []
     if select_all:
         selected = system.lamps
-    elif name:
-        selected = system.lamps_with_name(name)
+    elif names:
+        if isinstance(names, str):
+            names = [names]
+        # Repeating a name must not toggle the same lamps twice.
+        for name in dict.fromkeys(names):
+            selected.extend(system.lamps_with_name(name))
     elif verbose:
         print("Warning: No lamps selected (you can set a specific lamp with -n or pick all with --all)")
 
