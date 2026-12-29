@@ -1,6 +1,7 @@
 from __future__ import annotations
 from dataclasses import dataclass
 
+import colorsys
 import math
 import lampctl.color.rgb as rgb
 
@@ -18,24 +19,7 @@ class HSBColor:
     @property
     def as_rgb(self) -> rgb.RGBColor:
         """Converts this color to RGB space."""
-        # Source: https://en.wikipedia.org/wiki/HSL_and_HSV#HSV_to_RGB
-        # TODO: This HSB -> RGB conversion is not very precise w.r.t hue
-
-        h = self.hue
-        b = self.brightness
-        c = self.chroma
-        h_segment = math.floor(h * 6.0)
-        x = c * (1.0 - float(abs(h_segment % 2 - 1)))
-
-        if   h_segment == 0: (r0, g0, b0) = (c, x, 0.0)
-        elif h_segment == 1: (r0, g0, b0) = (x, c, 0.0)
-        elif h_segment == 2: (r0, g0, b0) = (0.0, c, x)
-        elif h_segment == 3: (r0, g0, b0) = (0.0, x, c)
-        elif h_segment == 4: (r0, g0, b0) = (x, 0.0, c)
-        else:                (r0, g0, b0) = (c, 0.0, x)
-
-        m = b - c
-        return rgb.RGBColor(r0 + m, g0 + m, b0 + m)
+        return rgb.RGBColor(*colorsys.hsv_to_rgb(self.hue, self.saturation, self.brightness))
 
     def average(self, other: HSBColor) -> HSBColor:
         """The arithmetic mean of this and the given color."""

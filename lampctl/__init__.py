@@ -89,7 +89,11 @@ def temp_command(opts: Options):
         raise ValueError("Please specify an integer between 0 (cold) and 100 (warm)!")
     
     factor = arg / 100
-    color = HSB_COLORS["cold"] * (1 - factor) + HSB_COLORS["warm"] * factor
+    if not 0 <= factor <= 1:
+        raise ValueError("Temperature must be between 0 (cold) and 100 (warm)!")
+    cold = HSB_COLORS["cold"].as_rgb
+    warm = HSB_COLORS["warm"].as_rgb
+    color = (cold * (1 - factor) + warm * factor).as_hsb
     update_colors(lambda _: color, opts)
 
 # Constants

@@ -28,7 +28,7 @@ class RGBColor:
         c = x_max - x_min
         
         if c == 0:       h = 0
-        elif x_max == r: h = (    (g - b) / c) / 6
+        elif x_max == r: h = ((g - b) / c) % 6 / 6
         elif x_max == g: h = (2 + (b - r) / c) / 6
         elif x_max == b: h = (4 + (r - g) / c) / 6
         else:            raise ValueError("unreachable")
